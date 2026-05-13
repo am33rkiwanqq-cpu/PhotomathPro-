@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PhotoMath HUB V4</title>
+
+<style>
+:root{
+  --bg:#0d1117;
+  --card:#161b22;
+  --text:#e6edf3;
+  --accent:#00e5ff;
+}
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* HEADER */
+header{
+  padding:15px;
+  text-align:center;
+  background:#010409;
+  color:var(--accent);
+}
+
+/* LAYOUT */
+.container{display:flex;}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:var(--card);
+  min-height:100vh;
+  padding:10px;
+}
+
+.sidebar button{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border:none;
+  border-radius:8px;
+  background:#21262d;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.sidebar button:hover{
+  transform:scale(1.05);
+  background:var(--accent);
+  color:black;
+}
+
+/* MAIN */
+.main{flex:1;padding:20px;}
+
+/* CARD */
+.card{
+  background:rgba(22,27,34,0.9);
+  padding:20px;
+  border-radius:14px;
+  max-width:950px;
+  margin:auto;
+  animation:fade 0.4s ease;
+  box-shadow:0 0 15px rgba(0,0,0,0.4);
+}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(15px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* INPUT */
+input,select{
+  width:90%;
+  padding:10px;
+  margin:8px;
+  border:none;
+  border-radius:8px;
+}
+
+/* BUTTON */
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  background:var(--accent);
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+/* CHAT */
+.chat{
+  height:250px;
+  overflow:auto;
+  background:#0b0f14;
+  padding:10px;
+  border-radius:10px;
+}
+
+.msg{margin:6px 0;}
+.user{color:#00e5ff;}
+.ai{color:#7ee787;}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌍 PhotoMath HUB ULTRA V4</header>
+
+<div class="container">
+
+<div class="sidebar">
+<button onclick="show('home')">Dashboard</button>
+<button onclick="show('calc')">Calculator</button>
+<button onclick="show('convert')">Converter</button>
+<button onclick="show('ai')">AI</button>
+<button onclick="show('history')">History</button>
+<button onclick="show('settings')">Settings</button>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="home" class="page">
+<div class="card">
+<h2>📊 Dashboard</h2>
+<div class="grid">
+<div>🧮 Calculations: <span id="calcCount">0</span></div>
+<div>🌡 Conversions: <span id="convCount">0</span></div>
+<div>🤖 AI Chats: <span id="aiCount">0</span></div>
+</div>
+</div>
+</div>
+
+<!-- CALC -->
+<div id="calc" class="page" style="display:none;">
+<div class="card">
+<h2>🧮 Calculator</h2>
+<input id="display">
+<button onclick="add('Math.sqrt(')">√</button>
+<button onclick="calc()">=</button>
+<button onclick="saveHistory('calc')">Save</button>
+</div>
+</div>
+
+<!-- CONVERTER -->
+<div id="convert" class="page" style="display:none;">
+<div class="card">
+<h2>🔄 Converter</h2>
+
+<input id="val">
+
+<button onclick="temp()">🌡 Temp</button>
+<button onclick="len()">📏 Length</button>
+
+<p id="out"></p>
+</div>
+</div>
+
+<!-- AI -->
+<div id="ai" class="page" style="display:none;">
+<div class="card">
+<h2>🤖 AI System</h2>
+
+<div class="chat" id="chat"></div>
+<input id="msg">
+<button onclick="ai()">Send</button>
+
+</div>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="page" style="display:none;">
+<div class="card">
+<h2>📚 History</h2>
+<div id="hist"></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="page" style="display:none;">
+<div class="card">
+<h2>⚙️ Settings</h2>
+
+<button onclick="theme('dark')">Dark</button>
+<button onclick="theme('light')">Light</button>
+<button onclick="theme('sunset')">Sunset</button>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let calcCount=0;
+let convCount=0;
+let aiCount=0;
+let history=[];
+
+/* NAV */
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+/* AI */
+function ai(){
+  let m=document.getElementById("msg").value;
+
+  aiCount++;
+  document.getElementById("aiCount").innerText=aiCount;
+
+  let reply="AI ready (needs API)";
+
+  document.getElementById("chat").innerHTML+=`
+  <div class='msg user'>You: ${m}</div>
+  <div class='msg ai'>AI: ${reply}</div>`;
+
+  history.push("AI: "+m);
+  updateHist();
+}
+
+/* CALC */
+function add(v){
+  document.getElementById("display").value+=v;
+}
+
+function calc(){
+  calcCount++;
+  document.getElementById("calcCount").innerText=calcCount;
+
+  document.getElementById("display").value=
+  eval(document.getElementById("display").value + ")");
+}
+
+/* CONVERTER */
+function temp(){
+  let c=parseFloat(document.getElementById("val").value);
+  convCount++;
+  document.getElementById("convCount").innerText=convCount;
+
+  document.getElementById("out").innerHTML=(c*9/5)+32+" F";
+}
+
+function len(){
+  let v=parseFloat(document.getElementById("val").value);
+  document.getElementById("out").innerHTML=v*1000+" m approx";
+}
+
+/* HISTORY */
+function updateHist(){
+  document.getElementById("hist").innerHTML=
+  history.map(h=>"<p>"+h+"</p>").join("");
+}
+
+/* THEME */
+function theme(t){
+  if(t==="sunset"){
+    document.documentElement.style.setProperty('--bg',
+    'linear-gradient(135deg,#ff512f,#dd2476,#1a2a6c)');
+  }
+}
+
+</script>
+
+</body>
+  </html>
